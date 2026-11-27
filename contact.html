@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>contact · alyssa j. kang</title>
+  <meta name="description" content="Where to find alyssa j. kang.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Darumadrop+One&family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0b0b; color: #f4efe6; } /* never scrolls */
+    body { -webkit-tap-highlight-color: transparent; }
+
+    /* ---------- nav (same as the other pages) ---------- */
+    .top {
+      position: fixed; top: clamp(16px, 3vw, 32px); left: clamp(18px, 4vw, 44px); right: clamp(18px, 4vw, 44px); z-index: 3;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    nav { display: flex; gap: clamp(16px, 3vw, 36px); }
+    .top a {
+      font-family: 'Gaegu', 'Comic Sans MS', cursive; font-weight: 700; font-size: clamp(20px, 2.2vw, 26px); line-height: 1;
+      color: #b8b2a7; text-decoration: none; padding: 6px 2px; cursor: pointer;
+      text-decoration-line: underline; text-decoration-style: wavy; text-decoration-thickness: 2px; text-underline-offset: 6px;
+      text-decoration-color: transparent; transition: color 0.25s, text-decoration-color 0.25s;
+    }
+    nav a:nth-child(1) { --pop: #FF7AC6; }
+    nav a:nth-child(2) { --pop: #FFB627; }
+    nav a:nth-child(3) { --pop: #2EC4B6; }
+    .home { --pop: #B15EFF; }
+    .top a:hover, .top a:focus-visible, .top a[aria-current='page'] { color: #f4efe6; text-decoration-color: var(--pop); outline: none; }
+    @media (max-width: 400px) { nav { gap: 12px; } .top a { font-size: 18px; } }
+
+    /* ---------- the note ---------- */
+    /* the note fills the screen with roughly the same black margin on every side.
+       its text size is set by the script so it always fits on one screen, never scrolling */
+    main {
+      --side: clamp(20px, 11vw, 190px);
+      position: relative; z-index: 1; height: 100vh; height: 100dvh; box-sizing: border-box; overflow: hidden;
+      display: grid; place-items: center;
+      /* top = bottom of the nav + the same gap as the sides (set by the script) */
+      padding: calc(var(--nav, 70px) + var(--side)) var(--side) var(--side);
+    }
+    .note {
+      width: 100%; max-width: max(560px, 62vw); margin: 0; /* a taller, narrower block on laptops */
+      font-family: 'Gaegu', 'Comic Sans MS', cursive; font-weight: 400; font-size: 30px; line-height: 2.15; color: #b8b2a7;
+    }
+    .sign { display: block; text-align: right; margin-top: 0.4em; color: #8a857c; }
+
+    /* each platform: big word in the name font, wavy underline in its own colour */
+    .plat {
+      position: relative; display: inline-block; white-space: nowrap;
+      font-family: 'Darumadrop One', ui-rounded, sans-serif; font-size: 1.12em; line-height: 1; color: #f4efe6;
+      text-decoration: underline wavy var(--c); text-decoration-thickness: 2px; text-underline-offset: 8px;
+      transition: color 0.2s;
+      outline: none; cursor: pointer;
+    }
+    .plat:hover, .plat:focus-visible { color: var(--c); }
+    span.plat { cursor: default; } /* handle only, no link (e.g. beli) */
+
+    /* the @handle sits neatly centred under the word, in its colour */
+    .plat .tag {
+      position: absolute; left: 50%; top: calc(100% + 12px); z-index: 2; white-space: nowrap; pointer-events: none;
+      font-family: 'Gaegu', 'Comic Sans MS', cursive; font-weight: 700; font-size: max(15px, 0.5em); line-height: 1;
+      color: var(--c); text-shadow: 0 0 6px #0b0b0b, 0 0 3px #0b0b0b;
+      transform: translate(-50%, -3px); opacity: 0; transition: opacity 0.2s, transform 0.2s ease;
+    }
+    .plat:hover .tag, .plat:focus-visible .tag, .plat.copied .tag { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (prefers-reduced-motion: reduce) { .plat, .plat .tag { transition: none; } }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <a class="home" href="./" aria-label="ajk, home">ajk</a>
+    <nav aria-label="Main">
+      <a href="photos.html">photos</a>
+      <a href="thoughts.html">thoughts</a>
+      <a href="contact.html" aria-current="page">contact</a>
+    </nav>
+  </header>
+
+  <main>
+    <!--
+      To change a platform: edit its href (where the click goes) and data-handle
+      (what pops up on hover). The words around them are just the note — rewrite freely.
+      Email copies the address when clicked, instead of opening a mail app.
+    -->
+    <p class="note">
+      herro! the easiest way to reach me is by
+      <a class="plat" style="--c:#FF4D6D" data-email href="mailto:ajkang@college.harvard.edu" data-handle="ajkang@college.harvard.edu">email</a>,
+      but i love posting moments of my life on
+      <a class="plat" style="--c:#FF7AC6" href="https://www.instagram.com/k2ngst3r/" data-handle="@k2ngst3r">instagram</a>,
+      and try to keep my
+      <a class="plat" style="--c:#3A86FF" href="https://www.linkedin.com/in/alyssa-jkang/" data-handle="alyssa-jkang">linkedin</a>
+      unserious. i'm still on my sister's
+      <a class="plat" style="--c:#9BE15D" href="https://open.spotify.com/user/3y4530e0zaa12g0xeclh75o1u" data-handle="alyssa">spotify</a>
+      premium plan, spontaneously log my workouts on
+      <a class="plat" style="--c:#FF7B39" href="https://www.strava.com/athletes/118656163" data-handle="Alyssa K">strava</a>,
+      and eat lots of food on
+      <span class="plat" style="--c:#B15EFF" tabindex="0" data-handle="@boingoingoinggg">beli</span>.
+      thanks for stopping by, and smile more!
+      <span class="sign">-ajk</span>
+    </p>
+  </main>
+
+  <script>
+  (() => {
+    // size the note so it fills the space but always fits on one screen
+    const main = document.querySelector('main'), note = document.querySelector('.note');
+    function fit() {
+      // measure where the nav ends, so the gap is counted from there, not from the top of the window
+      const navBottom = document.querySelector('.top').getBoundingClientRect().bottom;
+      main.style.setProperty('--nav', navBottom + 'px');
+      const cs = getComputedStyle(main);
+      const availH = main.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      let lo = 12, hi = 48;
+      for (let i = 0; i < 14; i++) {
+        const mid = (lo + hi) / 2;
+        note.style.fontSize = mid + 'px';
+        if (note.scrollHeight <= availH) lo = mid; else hi = mid;
+      }
+      note.style.fontSize = lo + 'px';
+    }
+    fit();
+    document.fonts.ready.then(fit);
+    addEventListener('resize', fit);
+
+    document.querySelectorAll('.plat').forEach((a) => {
+      // the sticker that shows the handle
+      const tag = document.createElement('span');
+      tag.className = 'tag';
+      tag.textContent = a.dataset.handle;
+      tag.setAttribute('aria-hidden', 'true');
+      a.appendChild(tag);
+      a.setAttribute('aria-label', `${a.firstChild.textContent.trim()}: ${a.dataset.handle}`);
+
+      // links to other sites open in a new tab
+      if (a.tagName === 'A' && !a.hasAttribute('data-email')) { a.target = '_blank'; a.rel = 'noopener'; }
+
+      // email: copy the address and say so, instead of opening a mail app
+      if (a.hasAttribute('data-email')) {
+        a.addEventListener('click', async (e) => {
+          e.preventDefault();
+          try {
+            await navigator.clipboard.writeText(a.dataset.handle);
+            tag.textContent = 'copied!';
+            a.classList.add('copied');
+            setTimeout(() => { tag.textContent = a.dataset.handle; a.classList.remove('copied'); }, 1400);
+          } catch {
+            location.href = a.href; // no clipboard access: open the mail app instead
+          }
+        });
+      }
+    });
+  })();
+  </script>
+</body>
+</html>

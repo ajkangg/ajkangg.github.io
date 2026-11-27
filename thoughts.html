@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>thoughts · alyssa j. kang</title>
+  <meta name="description" content="Little things alyssa j. kang has been thinking about.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Darumadrop+One&family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    html, body { margin: 0; background: #0b0b0b; color: #f4efe6; }
+    body { -webkit-tap-highlight-color: transparent; }
+
+    /* ---------- nav (same as the other pages) ---------- */
+    .top {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 9000;
+      padding: clamp(16px, 3vw, 32px) clamp(18px, 4vw, 44px) 28px;
+      display: flex; justify-content: space-between; align-items: center;
+      background: linear-gradient(#0b0b0b 55%, rgba(11, 11, 11, 0)); pointer-events: none;
+    }
+    .top a { pointer-events: auto; }
+    nav { display: flex; gap: clamp(16px, 3vw, 36px); }
+    .top a {
+      font-family: 'Gaegu', 'Comic Sans MS', cursive; font-weight: 700; font-size: clamp(20px, 2.2vw, 26px); line-height: 1;
+      color: #b8b2a7; text-decoration: none; padding: 6px 2px; cursor: pointer;
+      text-decoration-line: underline; text-decoration-style: wavy; text-decoration-thickness: 2px; text-underline-offset: 6px;
+      text-decoration-color: transparent; transition: color 0.25s, text-decoration-color 0.25s;
+    }
+    nav a:nth-child(1) { --pop: #FF7AC6; }
+    nav a:nth-child(2) { --pop: #FFB627; }
+    nav a:nth-child(3) { --pop: #2EC4B6; }
+    .home { --pop: #B15EFF; }
+    .top a:hover, .top a:focus-visible, .top a[aria-current='page'] { color: #f4efe6; text-decoration-color: var(--pop); outline: none; }
+    @media (max-width: 400px) { nav { gap: 12px; } .top a { font-size: 18px; } }
+
+    main { box-sizing: border-box; max-width: 760px; margin: 0 auto; padding: clamp(120px, 18vh, 170px) clamp(20px, 5vw, 40px) 90px; font-family: 'Gaegu', 'Comic Sans MS', cursive; }
+    [hidden] { display: none !important; }
+
+    /* ---------- the list: a notebook page of titles ---------- */
+    .intro { margin: 0 0 18px; font-size: 20px; color: #8a857c; }
+    .list { list-style: none; margin: 0; padding: 0; }
+    .list li { border-bottom: 1.5px dashed #262626; }
+    .list li:last-child { border-bottom: 0; }
+    .entry { display: block; padding: 22px 2px 18px; text-decoration: none; color: inherit; outline: none; }
+    .entry .head { display: flex; align-items: baseline; gap: 18px; }
+    .entry .title {
+      font-family: 'Darumadrop One', ui-rounded, sans-serif; font-size: clamp(24px, 3.2vw, 34px); line-height: 1.15; color: #f4efe6;
+      text-decoration: underline wavy var(--c); text-decoration-thickness: 2px; text-underline-offset: 8px; transition: color 0.2s;
+    }
+    .entry .date { margin-left: auto; white-space: nowrap; font-size: 17px; color: #6f6a62; }
+    /* the first line peeks out under the title */
+    .entry .peek {
+      margin: 10px 0 0; font-size: 19px; line-height: 1.4; color: #5e5a53; transition: color 0.25s;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .entry:hover .title, .entry:focus-visible .title { color: var(--c); }
+    .entry:hover .peek, .entry:focus-visible .peek { color: #b8b2a7; }
+
+    /* ---------- reading one piece ---------- */
+    .piece { max-width: 620px; margin: 0 auto; }
+    .back { display: inline-block; font-size: 19px; font-weight: 700; color: #8a857c; text-decoration: none; padding: 4px 0; }
+    .back:hover, .back:focus-visible { color: #f4efe6; outline: none; }
+    .piece .date { margin: 18px 0 0; font-size: 17px; color: #6f6a62; }
+    .piece h1 {
+      margin: 6px 0 0; font-family: 'Darumadrop One', ui-rounded, sans-serif; font-weight: 400; font-size: clamp(32px, 5vw, 48px); line-height: 1.15;
+      text-decoration: underline wavy var(--c); text-decoration-thickness: 2.5px; text-underline-offset: 10px;
+    }
+    .body { margin-top: 30px; font-size: clamp(20px, 2.1vw, 23px); line-height: 1.75; color: #c9c3b8; }
+    .body p { margin: 0 0 1em; }
+    .body a { color: #f4efe6; text-decoration: underline wavy var(--c); text-decoration-thickness: 2px; text-underline-offset: 6px; overflow-wrap: anywhere; }
+    .body a:hover, .body a:focus-visible { color: var(--c); outline: none; }
+    /* a Google Slides link becomes the deck itself, clickable right on the page */
+    .slides { margin: 0 0 1em; }
+    .slides iframe { display: block; width: 100%; aspect-ratio: 960 / 569; border: 0; border-radius: 6px; background: #141414; outline: 2px solid var(--c); outline-offset: 6px; }
+    .slides .open { display: inline-block; margin-top: 18px; font-size: 18px; font-weight: 700; }
+    .squiggle { display: block; margin: 26px auto 0; }
+    .pager { display: flex; justify-content: space-between; gap: 20px; margin-top: 50px; padding-top: 22px; border-top: 1.5px dashed #262626; }
+    .pager a { font-size: 18px; font-weight: 700; color: #8a857c; text-decoration: none; max-width: 48%; }
+    .pager a:hover, .pager a:focus-visible { color: #f4efe6; outline: none; }
+    .pager .next { margin-left: auto; text-align: right; }
+    .pager small { display: block; font-weight: 400; font-size: 16px; color: #6f6a62; margin-top: 2px; }
+
+    @media (max-width: 560px) {
+      .entry .head { flex-direction: column; gap: 6px; }
+      .entry .date { margin-left: 0; order: -1; font-size: 15px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <a class="home" href="./" aria-label="ajk, home">ajk</a>
+    <nav aria-label="Main">
+      <a href="photos.html">photos</a>
+      <a href="thoughts.html" aria-current="page">thoughts</a>
+      <a href="contact.html">contact</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="list-view">
+      <p class="intro">what bounces around in my brain cell(s)</p>
+      <ol class="list" id="list"></ol>
+    </section>
+
+    <article class="piece" id="read-view" hidden>
+      <a class="back" href="thoughts.html">&larr; all thoughts</a>
+      <p class="date" id="r-date"></p>
+      <h1 id="r-title"></h1>
+      <div class="body" id="r-body"></div>
+      <svg class="squiggle" width="70" height="18" viewBox="0 0 70 18" aria-hidden="true"><path id="r-squig" d="M3 9 Q11 1 19 9 T35 9 T51 9 T67 9" fill="none" stroke-width="2.5" stroke-linecap="round"/></svg>
+      <div class="pager" id="r-pager"></div>
+    </article>
+  </main>
+
+  <script>
+  (() => {
+    // ===== the pieces, newest first =====
+    // PLACEHOLDERS: swap these for your real writing. Each one needs:
+    //   id    → short name used in the link (thoughts.html#id), lowercase-with-dashes
+    //   title, date (shown as written), color (its squiggle), and body (one string per paragraph)
+    const PIECES = [
+      {
+        id: 'no-photos', title: "why i don't take photos anymore", date: 'oct 2026', color: '#FF4D6D',
+        body: [
+          "In the past, I would always be taking photos of moments, places, and people — wondering how I could post this on my story, or where it would fit on a post. But what I began realizing, was how it took me away from the moments themselves, and how I worried about the composition and moment of the photo, rather than the people and the experience themselves. While this isn't true for everyone, it's been helpful for me to put less pressure on myself to capture the aesthetic moment, but to just sit and soak in the time itself.",
+        ],
+      },
+      {
+        id: 'karashamb-goblet', title: 'Karashamb Goblet: Cultural Diffusion', date: 'sep 2026', color: '#3A86FF',
+        body: [
+          "Teetering between the boundaries of life and death, the Karashamb goblet was excavated in 1978 in a burial mound dating back to the Middle Bronze age in Karashamb. Measuring in at 13.2cm high, 10.5 cm in diameter, and 215 grams, the Karashamb goblet's distinct combination of iconography and design places Armenia at the center of cultural dialogue and dispersion as an active contributor, rather than a bystander.",
+          "Along with the goblet, archaeologists discovered cremated human remains, sacrificial animal bones, and an elaborate funerary inventory. Like many similar artifacts of this time period, the Karashamb goblet was crafted using techniques of chasing and repoussé on a thin silver sheet. Upon closer inspection, it is clear that the goblet displays six horizontal registers divided by raised ridges, and upon even closer inspection, one can also deduce a silver-tin technique was used to bond and strengthen the goblet. Of the six registers, the first depicts a scene of boar-hunting with a hunter kneeling with his bow, a boar with an arrow in its shoulder, and a lion standing in front followed by groups of lions and leopards. On the second register, there are three scenes: a ritual ceremony, armed conflict, and a defeated enemy raid, with figures wearing upturned pointed shoes. The third register depicts a lion mauling a goat, and a triumphant march of spears, with characters like the king, a defeated king, and decapitated captives. The fourth register shows four lions and five leopards walking in a row to the left. Finally, on the sixth register, a lion leads a line of pairs of lions and leopards.",
+          "While it is generally known that the Karashamb goblet was created sometime around the Middle Bronze age by association to the burial mound – which we can also infer this tomb was created for someone of higher status given all the other items it was found with – the goblet has been more specifically dated sometime around the 22nd century BCE. This time period coincides with the Indo-Europeanization of Europe, specifically the migration into Western Europe, such as Anatolia. It is likely that as the Ancient Near East became increasingly settled and organized into competing communities, conflicts over territory and resources encouraged consolidation into centralized kingdoms. However, preexisting societies like Anatolia and Mesopotamia did not just disappear, they continued to influence the development of these new Indo-Euro societies. Take for example, the repeated motif of lions and leopards on the first, fourth, and sixth registers of the Karashamb goblet. Lions and leopards have long been an ancient tradition in Asia Minor starting from neolithic times. Together, they were believed to represent the heart and soul of a king, while lions were also believed to be associated with gods, and a symbol of a king’s elite status and power. These animals were very commonly found in Anatolian and Hittite art, and especially in the first and third registers, there are elements of hunting/violence. This theme of royal hunting is an important iconographic theme, especially those involving leopards, lions, boars, and deer. These same animals appear in the KI.LAM festival, which has deep Hattian origin, and involved statues of wild animals with a special emphasis on leopards, as well as the spear and axe — which we also see with the king defeating his enemies in register three. And if this wasn’t evidence enough of Anatolian influence in the Karashamb goblet, in register two, there are multiple figures wearing “Hattian” shoes with upturned toes. According to researchers, such shoes were widespread in ancient Asia Minor from the Early Bronze age onward. However, beyond the analysis of iconography, the composition of the Karashamb goblet in registers distinctly resembles the structure of Mesopotamian art. Knowing this, and finding this goblet in an Armenian tomb for someone of higher status (like a king), it is likely that proto-Armenia attempted to consolidate power by using the symbols of power from surrounding or nearby regions. In doing so, they created a fusion and a new flavor of art in the region.",
+          "The Karashamb goblet’s registers of hunting, warfare, and animals actively draws upon the visual vocabulary of both Anatolia and Mesopotamia. But by taking some elements of iconography from Anatolia while imitating the structure of Mesopotamian art, they create a new style of art that is no longer Anatolian or Mesopotamian, but now Armenian. Additionally, by using powerful motifs such as the lion and leopard, the kings of Armenia gain some credibility from not only their own people, but from the neighboring kingdoms, helping them establish a stronger and more centralized kingdom.",
+          "While the Karashamb goblet may not be physically domineering, it is the small details that demand attention, and reveal historical secrets. Hidden in each of the panels are references to the culture of neighboring and prior kingdoms that Armenian art draws upon and integrates. The Karashamb goblet is a critical part of recognizing how Armenian culture, in addition to art, is a crossroads of cultural diffusion, and not just a byproduct of neighboring impositions.",
+        ],
+      },
+      {
+        id: 'romans-8', title: 'Romans 8:14–25', date: 'sep 2026', color: '#FFB627',
+        body: [
+          "We cannot avoid suffering because we are children of God (and meant to go through suffering with God).",
+          "Becoming Christian is a change in status (who you are, your powers you enjoy) — provided that we suffer with Jesus.",
+          "There is a certain kind of suffering for the followers of Jesus. It will cost you because you are one with Jesus!",
+          "Sin corrupts creation, thus we suffer as a consequence as well.",
+          "Every child of God has an inheritance from Him! (We will be glorified with Christ.)",
+          "The final judgement: biblical lament is how Christians process injustices.",
+        ],
+      },
+      {
+        id: 'ireland', title: 'i went to ireland', date: 'jan 2026', color: '#5CE1E6',
+        body: [
+          "https://docs.google.com/presentation/d/1fYdC8hpODjHHy_GjBZdHHWp7kGUCca_Q3eJ116TASeY/edit?usp=sharing",
+        ],
+      },
+      {
+        id: 'moby-dick', title: 'John Halverson’s Psychoanalytic Reading of Moby-Dick', date: 'dec 2024', color: '#FF7B39',
+        body: [
+          `In “The Shadow in Moby-Dick,” John Halverson argues that Ishmael and Ahab’s journey aboard the Pequod are a reflection of their repressed unconscious, taking on the form of “shadow” archetypes which lead to the development of their “self.” Halverson claims Melville to be “a forerunner of depth psychology” and that “his probings into personality are in the image of a descent to a hidden inner being” (Halverson 1). As a result, Halverson takes on a psychoanalytic perspective, characterizing Moby Dick as a “[journey] of the soul,” where the sea represents the collective unconscious while secondary characters serve as the shadow, an extension of the collective unconscious that bridges the gap between the unconscious to the conscious (Halverson 2). For example, before Ishmael officially sets out for sea, he meets Queequeg who is his shadow. Despite initial apprehensions, they form a strong physical and spiritual bond. This is shown by the monkey-rope where Queequeg is literally bound to Ishmael, but also symbolically represents the spiritual connection between Ishmael’s unconscious and conscious. Before meeting Queequeg, Ishmael describes that there was “a damp, drizzly November in [his] soul,” but later declares, “No more my splintered heart and maddened hand were turned against the wolfish world. This soothing savage had redeemed it,” demonstrating Queequeg’s effect on the harmony of Ishmael’s soul (Melville 62, 108). However, Ishamel is not the only one described to have undergone a psychological transformation. Halverson also asserts that Ahab is on a “spiritual journey on the unconscious sea with a profound sickness of soul” where both Pip and Fedallah are Ahab’s shadows (Halverson 4). Halverson claims that “Ahab recognizes his potential salvation through Pip,” but ultimately rejects Pip because Ahab is “bound to Fedallah,” his “evil shadow” (Halverson 5). Furthermore, he claims that Ishmael survives the journey because he is able to integrate his shadow, contrary to Ahab, who meets his demise as a result of his failure to accept his shadow. Halverson associates death with the rejection of one’s shadow and ignorance of their true self, implying that to live truly and freely, the repressed unconscious and conscious must form a union.`,
+          `While Halverson claims that both Pip and Fedallah share a spiritual connection with Ahab as his shadows, I believe that although Fedallah may represent Ahab’s shadow, Pip more closely represents an alternate part of the collective unconscious – the anima. The anima, in Jungian psychology, represents the unconscious female qualities that exist within a man’s psyche. Achieving a balance between the masculine and feminine qualities of an individual is crucial to the integration between the conscious and unconscious, and consequently, individuation. The Society of Analytical Psychology describes the anima as “beginning with mother and father,” and “[rounds] out the experience of belonging to one sex or the other.” For example, Ahab exclaims, “my sweet mother, I know not,” representing the lack of a motherly or feminine complex in his life, which consequently becomes projected onto Pip, who is depicted as a young child alone at sea without a parental or maternal figure (Melville 541). Despite this, Ahab becomes a maternal figure for Pip, a stark contrast to the relationships he builds with his other crewmates. Ahab cares deeply about Pip, far beyond any other character. Ahab goes so far as to declare that “Ahab’s cabin shall be Pip’s home henceforth,” revealing an affectionate and tender side of Ahab that we had not seen before (Melville 555). Additionally, Ahab takes Pip by the hand, as Pip “intently [gazes] at Ahab’s hand, and [feels] it,” which is an image commonly portrayed between mother and child (Melville 555). Pip brings out the “feminine” qualities in Ahab such as nurturance and empathy, and helps him discover his feminine psyche, which otherwise would have been repressed. These qualities suggest that Pip better represents an alternate complex in the unconscious, specifically the anima – rather than the shadow. Nonetheless, Ahab ultimately never goes through the process of individualization as he rejects Pip who despairs, “Oh, master! master! I am indeed downhearted when you walk over me” (Melville 568). It is this lack of integration between Ahab’s conscious and unconscious selves, as previously noted by Halverson, that ultimately leads to the demise of the Pequod, as well as Ahab.`,
+        ],
+      },
+    ];
+
+    const listView = document.getElementById('list-view'), readView = document.getElementById('read-view');
+    const list = document.getElementById('list');
+    const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+    // the notebook list
+    list.innerHTML = PIECES.map((p) => `
+      <li><a class="entry" href="#${p.id}" style="--c:${p.color}">
+        <span class="head"><span class="title">${esc(p.title)}</span><span class="date">${esc(p.date)}</span></span>
+        <p class="peek">${esc(p.body[0])}</p>
+      </a></li>`).join('');
+
+    // one piece at a time, chosen by the link's #id
+    function route() {
+      const i = PIECES.findIndex((p) => p.id === decodeURIComponent(location.hash.slice(1)));
+      if (i < 0) {
+        listView.hidden = false; readView.hidden = true;
+        document.title = 'thoughts · alyssa j. kang';
+        return;
+      }
+      const p = PIECES[i];
+      readView.style.setProperty('--c', p.color);
+      document.getElementById('r-date').textContent = p.date;
+      document.getElementById('r-title').textContent = p.title;
+      // any web address in a piece becomes a link that opens in a new tab
+      const linkify = (t) => esc(t).replace(/https?:\/\/[^\s<]+/g, (u) => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
+      // a line that is only a Google Slides link shows the deck itself
+      const deck = (t) => {
+        const m = t.trim().match(/^https:\/\/docs\.google\.com\/presentation\/d\/([\w-]+)/);
+        if (!m || /\s/.test(t.trim())) return null;
+        return `<div class="slides"><iframe src="https://docs.google.com/presentation/d/${m[1]}/embed?start=false&amp;loop=false&amp;delayms=3000" title="${esc(p.title)} (slides)" allowfullscreen></iframe>` +
+          `<a class="open" href="${esc(t.trim())}" target="_blank" rel="noopener">open in google slides &nearr;</a></div>`;
+      };
+      document.getElementById('r-body').innerHTML = p.body.map((t) => deck(t) || `<p>${linkify(t)}</p>`).join('');
+      document.getElementById('r-squig').setAttribute('stroke', p.color);
+      const newer = PIECES[i - 1], older = PIECES[i + 1];
+      document.getElementById('r-pager').innerHTML =
+        (newer ? `<a class="prev" href="#${newer.id}">&larr; newer<small>${esc(newer.title)}</small></a>` : '') +
+        (older ? `<a class="next" href="#${older.id}">older &rarr;<small>${esc(older.title)}</small></a>` : '');
+      document.title = `${p.title} · alyssa j. kang`;
+      listView.hidden = true; readView.hidden = false;
+      scrollTo(0, 0);
+    }
+    addEventListener('hashchange', route);
+    route();
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>alyssa j. kang</title>
+  <meta name="description" content="Click anywhere.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Darumadrop+One&family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0b0b; font-family: 'Darumadrop One', ui-rounded, system-ui, sans-serif; }
+    body { cursor: crosshair; -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+    canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+    /* the text sits above the canvas, so doodles always draw behind it */
+    .name {
+      position: fixed; inset: 0; margin: 0; display: grid; place-items: center; pointer-events: none;
+      font-size: clamp(40px, 8.5vw, 128px); font-weight: 400; line-height: 1; letter-spacing: 0.01em; color: #f4efe6;
+      padding: 0 16px; text-align: center; white-space: nowrap;
+    }
+    /* "line boil": the letters' edges are roughed up by an SVG filter whose
+       noise pattern is swapped a few times a second, so the outline crawls */
+    .name span { display: inline-block; padding: 0.1em 0.15em; filter: url(#boil); }
+    canvas { z-index: 0; }
+    .name { z-index: 1; }
+    .hint { z-index: 2; }
+
+    /* nav, in the same handwriting as the hint */
+    .top {
+      position: fixed; top: clamp(16px, 3vw, 32px); left: clamp(18px, 4vw, 44px); right: clamp(18px, 4vw, 44px); z-index: 3;
+      display: flex; justify-content: space-between; align-items: center; pointer-events: none; /* empty space still makes doodles */
+    }
+    .top a { pointer-events: auto; }
+    nav { display: flex; gap: clamp(16px, 3vw, 36px); }
+    .top a {
+      font-family: 'Gaegu', 'Comic Sans MS', cursive; font-weight: 700; font-size: clamp(20px, 2.2vw, 26px); line-height: 1;
+      color: #b8b2a7; text-decoration: none; padding: 6px 2px; cursor: pointer;
+      text-decoration-line: underline; text-decoration-style: wavy; text-decoration-thickness: 2px; text-underline-offset: 6px;
+      text-decoration-color: transparent; transition: color 0.25s, text-decoration-color 0.25s;
+    }
+    nav a:nth-child(1) { --pop: #FF7AC6; }
+    nav a:nth-child(2) { --pop: #FFB627; }
+    nav a:nth-child(3) { --pop: #2EC4B6; }
+    .home { --pop: #B15EFF; }
+    .top a:hover, .top a:focus-visible { color: #f4efe6; text-decoration-color: var(--pop); outline: none; }
+    .hint {
+      position: fixed; left: 0; right: 0; bottom: 28px; margin: 0; text-align: center; pointer-events: none;
+      font-family: 'Gaegu', 'Comic Sans MS', cursive; font-size: 24px; font-weight: 700; line-height: 1; letter-spacing: 0.02em; color: #8a857c;
+      animation: breathe 3s ease-in-out infinite; transition: opacity 0.8s;
+    }
+    .hint.gone { opacity: 0; animation: none; }
+    @keyframes breathe { 50% { opacity: 0.45; } }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="boil" x="-5%" y="-20%" width="110%" height="140%">
+      <feTurbulence id="boil-noise" type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="1" result="noise" />
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="4" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+  </svg>
+  <header class="top">
+    <a class="home" href="./" aria-label="ajk, home">ajk</a>
+    <nav aria-label="Main">
+    <a href="photos.html">photos</a>
+    <a href="thoughts.html">thoughts</a>
+    <a href="contact.html">contact</a>
+    </nav>
+  </header>
+  <h1 class="name"><span>alyssa j. kang</span></h1>
+  <canvas id="doodles" aria-label="A black canvas. Hovering or tapping draws colorful hand-drawn doodles that fade away." role="img"></canvas>
+  <p class="hint" id="hint">click anywhere</p>
+
+  <script src="doodles.js"></script>
+  <script>
+  (() => {
+    const { spawn, clusters, R, STILL } = window.Doodles;
+
+
+    // make the name's outline crawl: swap the noise pattern about 8 times a second
+    const noise = document.getElementById('boil-noise');
+    if (!STILL) { let seed = 1; setInterval(() => noise.setAttribute('seed', (seed = seed % 4 + 1)), 125); }
+
+    const hint = document.getElementById('hint');
+    // laptops and desktops (a mouse or trackpad that can hover): a line of single doodles
+    // follows the cursor. Phones and tablets: tap for a cluster.
+    const HOVER = matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const HOVER_GAP_PX   = 40; // average distance between drops along the path
+    const HOVER_CLEAR_PX = 32; // a doodle won't land this close to one already on screen
+    if (HOVER) {
+      hint.textContent = 'move your mouse around!';
+      // spacing depends only on distance travelled, never on how fast the mouse moves;
+      // the clearance check stops slow movement (or going back and forth) from piling up
+      const crowded = (x, y) => clusters.some((c) => c.single && Math.hypot(c.x - x, c.y - y) < HOVER_CLEAR_PX);
+      let last = null, gap = HOVER_GAP_PX;
+      addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse' || e.target.closest?.('a')) { last = null; return; } // not over the links
+        const p = [e.clientX, e.clientY];
+        if (!last) { last = p; return; }
+        let d = Math.hypot(p[0] - last[0], p[1] - last[1]);
+        // organised chaos: drops land along the path, but unevenly spaced, in
+        // little bursts of different sizes that stray to either side
+        while (d >= gap) {
+          const k = gap / d;
+          const ux = (p[0] - last[0]) / d, uy = (p[1] - last[1]) / d; // along the path
+          last = [last[0] + (p[0] - last[0]) * k, last[1] + (p[1] - last[1]) * k];
+          const r = Math.random(), burst = r < 0.5 ? 1 : r < 0.85 ? 2 : 3;
+          for (let i = 0; i < burst; i++) {
+            const side = R(-30, 30) * (i ? 1.2 : 0.7), along = R(-14, 14);
+            const x = last[0] - uy * side + ux * along, y = last[1] + ux * side + uy * along;
+            if (crowded(x, y)) continue;
+            hint.classList.add('gone');
+            spawn(x, y, true, R(0.55, 1.3));
+          }
+          gap = HOVER_GAP_PX * R(0.6, 1.6);
+          d = Math.hypot(p[0] - last[0], p[1] - last[1]);
+        }
+      });
+    }
+    addEventListener('pointerdown', (e) => {
+      if (e.button > 0 || e.target.closest?.('a')) return; // link clicks don't make doodles
+      if (HOVER && e.pointerType === 'mouse') return;      // on laptops, hovering does it instead
+      hint.classList.add('gone');
+      spawn(e.clientX, e.clientY);
+    });
+    // keyboard: Enter or Space drops a cluster somewhere random
+    addEventListener('keydown', (e) => {
+      if ((e.key !== 'Enter' && e.key !== ' ') || e.target.closest?.('a')) return;
+      e.preventDefault(); hint.classList.add('gone');
+      spawn(R(0.2, 0.8) * innerWidth, R(0.2, 0.8) * innerHeight);
+    });
+  })();
+  </script>
+</body>
+</html>

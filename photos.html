@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>photos · alyssa j. kang</title>
+  <meta name="description" content="Photos by alyssa j. kang.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Darumadrop+One&family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    html, body { margin: 0; background: #0b0b0b; color: #f4efe6; overflow-x: hidden; }
+    body { min-height: 100%; overflow-x: hidden; -webkit-tap-highlight-color: transparent; }
+
+    /* ---------- nav (same as the homepage) ---------- */
+    .top {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 9000;
+      padding: clamp(16px, 3vw, 32px) clamp(18px, 4vw, 44px) 28px;
+      display: flex; justify-content: space-between; align-items: center;
+      background: linear-gradient(#0b0b0b 55%, rgba(11, 11, 11, 0)); pointer-events: none;
+    }
+    .top a { pointer-events: auto; }
+    nav { display: flex; gap: clamp(16px, 3vw, 36px); }
+    .top a {
+      font-family: 'Gaegu', 'Comic Sans MS', cursive; font-weight: 700; font-size: clamp(20px, 2.2vw, 26px); line-height: 1;
+      color: #b8b2a7; text-decoration: none; padding: 6px 2px; cursor: pointer;
+      text-decoration-line: underline; text-decoration-style: wavy; text-decoration-thickness: 2px; text-underline-offset: 6px;
+      text-decoration-color: transparent; transition: color 0.25s, text-decoration-color 0.25s;
+    }
+    nav a:nth-child(1) { --pop: #FF7AC6; }
+    nav a:nth-child(2) { --pop: #FFB627; }
+    nav a:nth-child(3) { --pop: #2EC4B6; }
+    .home { --pop: #B15EFF; }
+    .top a:hover, .top a:focus-visible, .top a[aria-current='page'] { color: #f4efe6; text-decoration-color: var(--pop); outline: none; }
+
+    /* ---------- the table of prints ---------- */
+    #table { position: relative; width: 100%; }
+    .print {
+      position: absolute; box-sizing: content-box; background: #f4efe6;
+      padding: 6px 6px 22px; border-radius: 1px; cursor: grab; touch-action: none;
+      transition: transform 0.5s cubic-bezier(0.25, 0.9, 0.3, 1), opacity 0.5s;
+      user-select: none; -webkit-user-select: none;
+    }
+    .print img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; background: #2a2a2a; }
+    .print.dragging { cursor: grabbing; transition: none; }
+    .print:focus-visible { outline: 2px dashed #f4efe6; outline-offset: 6px; }
+    .tape { position: absolute; left: 50%; top: -11px; width: 46px; height: 18px; opacity: 0.8; border-radius: 2px; pointer-events: none; }
+    @media (hover: none) { .print { touch-action: pan-y; cursor: pointer; } } /* phones: scroll the page, tap to look closer */
+
+    .hint {
+      position: fixed; left: 50%; bottom: 22px; margin: 0; transform: translateX(-50%); pointer-events: none; z-index: 8000;
+      font-family: 'Gaegu', 'Comic Sans MS', cursive; font-size: clamp(17px, 2vw, 22px); font-weight: 700; color: #b8b2a7;
+      white-space: nowrap; padding: 6px 16px; border-radius: 999px; background: rgba(11, 11, 11, 0.82); transition: opacity 0.8s;
+    }
+    @media (max-width: 400px) { nav { gap: 12px; } .top a { font-size: 18px; } }
+    .hint.gone { opacity: 0; }
+
+    /* ---------- looking closer at one photo ---------- */
+    .viewer {
+      position: fixed; inset: 0; z-index: 10000; display: none; align-items: center; justify-content: center; flex-direction: column;
+      background: rgba(11, 11, 11, 0.94); cursor: zoom-out;
+    }
+    .viewer.open { display: flex; }
+    .viewer figure { margin: 0; background: #f4efe6; padding: 10px 10px 34px; transform: rotate(-1deg); cursor: default; position: relative; }
+    .viewer img { display: block; max-width: min(88vw, 1400px); max-height: 74vh; }
+    .viewer .tape { width: 70px; height: 24px; top: -14px; }
+    .viewer .bar { display: flex; gap: 28px; align-items: center; margin-top: 22px; font-family: 'Gaegu', 'Comic Sans MS', cursive; font-weight: 700; font-size: 22px; color: #b8b2a7; }
+    .viewer button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 6px 4px; }
+    .viewer button:hover, .viewer button:focus-visible { color: #f4efe6; outline: none; text-decoration: underline wavy #FFB627 2px; text-underline-offset: 6px; }
+    .viewer .close { position: absolute; top: clamp(14px, 3vw, 28px); right: clamp(18px, 4vw, 40px); }
+
+    @media (prefers-reduced-motion: reduce) { .print { transition: none; } }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <a class="home" href="./" aria-label="ajk, home">ajk</a>
+    <nav aria-label="Main">
+      <a href="photos.html" aria-current="page">photos</a>
+      <a href="thoughts.html">thoughts</a>
+      <a href="contact.html">contact</a>
+    </nav>
+  </header>
+
+  <main id="table" aria-label="Photos, scattered like prints on a table"></main>
+  <p class="hint" id="hint">drag or click!</p>
+
+  <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Photo">
+    <button class="close" id="v-close">close ×</button>
+    <figure><div class="tape" id="v-tape"></div><img id="v-img" alt=""></figure>
+    <div class="bar">
+      <button id="v-prev">← prev</button>
+      <span id="v-count"></span>
+      <button id="v-next">next →</button>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    // [file in publish/, width, height]. Small copies for the table live in publish/thumbs/.
+    const PHOTOS = [
+      ['4840B95D-FCAD-4DA3-A699-4DF551B42E84.JPG', 828, 1472],
+      ['5412263216049649191.JPG', 2000, 1500],
+      ['827DBBD9-CBBF-42BC-A907-9C848ED0AB18.JPG', 1125, 2000],
+      ['8844C489-5275-44A5-A560-2D47A8094ED8.JPG', 828, 552],
+      ['B159AC7A-58B8-4483-8F72-F709399B06C1IMG_5665.jpg', 1500, 2000],
+      ['DSCN3863.JPG', 2000, 1500],
+      ['DSCN4305.JPG', 2000, 1500],
+      ['DSCN5084.jpg', 1500, 2000],
+      ['DSCN5321.jpg', 2000, 1500],
+      ['DSCN5432.jpg', 2000, 1500],
+      ['Group_Upper_V2_security_guard_removed.jpg', 2000, 1333],
+      ['IMG_0019.jpg', 1500, 2000],
+      ['IMG_0468.jpg', 2000, 1500],
+      ['IMG_0909.JPG', 2000, 1500],
+      ['IMG_1210.JPG', 1200, 1800],
+      ['IMG_1379.JPG', 2000, 1333],
+      ['IMG_3314.jpg', 1500, 2000],
+      ['IMG_3394.jpg', 2000, 1500],
+      ['IMG_3842.jpg', 2000, 1142],
+      ['IMG_4231.jpg', 2000, 1500],
+      ['IMG_4351.jpg', 2000, 1500],
+      ['IMG_5723.jpg', 1500, 2000],
+      ['IMG_5975.jpg', 2000, 1500],
+      ['IMG_6513.jpg', 1500, 2000],
+      ['IMG_6739.jpg', 2000, 1500],
+      ['IMG_6913.jpg', 2000, 1502],
+      ['IMG_7111.jpg', 2000, 1125],
+      ['IMG_7421.jpg', 1500, 2000],
+      ['IMG_8079.jpg', 2000, 1500],
+      ['IMG_8723.jpg', 2000, 1500],
+      ['IMG_9769.jpg', 1500, 2000],
+      ['Screen Shot 2021-01-26 at 9.39.41 AM.jpg', 1216, 768],
+    ];
+    const TAPE = ['#FF4D6D', '#FFB627', '#2EC4B6', '#3A86FF', '#B15EFF', '#FF7AC6', '#FF7B39', '#9BE15D', '#FFE45E', '#5CE1E6'];
+    const STILL = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const CAN_DRAG = matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const R = (a, b) => a + Math.random() * (b - a);
+    const src = (f, thumb) => (thumb ? 'publish/thumbs/' : 'publish/') + encodeURIComponent(f);
+
+    const table = document.getElementById('table');
+    const hint = document.getElementById('hint');
+    if (!CAN_DRAG) hint.textContent = 'tap one to look closer';
+
+    // shuffle so the table looks different each visit
+    const order = PHOTOS.map((p, i) => i).sort(() => Math.random() - 0.5);
+    let topZ = 1;
+
+    /* ---------- build the prints ---------- */
+    const prints = order.map((idx, k) => {
+      const [file, w, h] = PHOTOS[idx];
+      const el = document.createElement('div');
+      el.className = 'print';
+      el.tabIndex = 0;
+      el.setAttribute('role', 'button');
+      el.setAttribute('aria-label', `Photo ${k + 1} of ${PHOTOS.length}. Open larger.`);
+      el.innerHTML = `<div class="tape" style="background:${TAPE[k % TAPE.length]};transform:translateX(-50%) rotate(${R(-12, 12).toFixed(1)}deg)"></div>
+        <img src="${src(file, true)}" alt="" decoding="async">`;
+      table.appendChild(el);
+      return { el, k, aspect: w / h, rot: R(-14, 14), x: 0, y: 0 };
+    });
+
+    /* ---------- toss them across the table ---------- */
+    // a loose grid keeps them from piling into one heap, then each one is
+    // knocked off its spot, tilted, and stacked in a random order
+    // on laptops everything fits on one screen (no scrolling); on phones the table runs long
+    const FIT = CAN_DRAG;
+    if (FIT) document.documentElement.style.overflow = 'hidden';
+    const TOP = () => (innerWidth < 560 ? 90 : 96);   // room for the nav
+    const BOTTOM = 64;                               // room for the hint
+
+    // find the grid (columns x rows) that lets the prints be as big as possible
+    // while all of them still fit inside the window
+    function fitGrid(W, H, n) {
+      let best = null;
+      for (let cols = 3; cols <= 14; cols++) {
+        const rows = Math.ceil(n / cols);
+        const cellW = W / cols, cellH = H / rows;
+        // a landscape print is ~0.75 as tall as it is wide (plus its border); a little overlap, but every photo stays visible
+        const base = Math.min(cellW * 0.9, (cellH * 0.95) / 0.85);
+        if (!best || base > best.base) best = { cols, rows, cellW, cellH, base };
+      }
+      return best;
+    }
+
+    let laidOutWidth = 0;
+    function layout(first) {
+      const W = document.documentElement.clientWidth, Hwin = innerHeight;
+      laidOutWidth = W;
+      const pad = Math.max(14, W * 0.03);
+      let cols, cellW, cellH, base, top;
+      if (FIT) {
+        top = TOP();
+        const g = fitGrid(W - pad * 2, Hwin - top - BOTTOM, prints.length);
+        ({ cols, cellW, cellH } = g);
+        base = Math.min(g.base, 260);
+      } else {
+        base = Math.max(130, Math.min(250, W * 0.17));
+        cols = Math.max(2, Math.floor((W - pad * 2) / (base * 0.92)));
+        cellW = (W - pad * 2) / cols; cellH = base * 0.86;
+        top = W < 560 ? 90 : 120;
+      }
+      prints.forEach((p, i) => {
+        const w = p.aspect >= 1 ? base : base * 0.74;
+        const h = w / p.aspect;
+        const col = i % cols, row = Math.floor(i / cols);
+        const cx = pad + (col + 0.5) * cellW + R(-0.3, 0.3) * cellW;
+        const cy = top + (row + 0.5) * cellH + R(-0.28, 0.28) * cellH;
+        p.x = Math.max(4, Math.min(W - w - 16, cx - w / 2));
+        p.y = FIT ? Math.max(top - 10, Math.min(Hwin - BOTTOM - h - 22, cy - h / 2)) : cy - h / 2;
+        Object.assign(p.el.style, { width: w + 'px', height: h + 'px', left: p.x + 'px', top: p.y + 'px', zIndex: topZ++ });
+        p.el.style.transform = `rotate(${p.rot}deg)`;
+      });
+      if (FIT) table.style.height = Hwin + 'px';
+      else table.style.height = top + Math.ceil(prints.length / cols) * cellH + base * 0.6 + 60 + 'px';
+    }
+    layout(true);
+
+    // each print fades in, in place, as soon as its own photo has loaded
+    prints.forEach((p) => {
+      const im = p.el.querySelector('img');
+      if (STILL) return;
+      p.el.style.opacity = 0;
+      const reveal = () => { p.el.style.opacity = ''; };
+      im.decode().then(reveal, reveal);
+    });
+    let resizeTimer;
+    addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        // laptops: re-toss to fit the new window; phones: only when the width really changes
+        if (FIT || Math.abs(document.documentElement.clientWidth - laidOutWidth) > 120) layout(false);
+      }, 150);
+    });
+
+    /* ---------- drag to move, click to look closer ---------- */
+    prints.forEach((p) => {
+      let start = null;
+      p.el.addEventListener('pointerdown', (e) => {
+        if (e.button > 0) return;
+        p.el.style.zIndex = topZ++; // picked up: comes to the front
+        start = { x: e.clientX, y: e.clientY, px: p.x, py: p.y, moved: false };
+        if (CAN_DRAG) p.el.setPointerCapture(e.pointerId);
+      });
+      p.el.addEventListener('pointermove', (e) => {
+        if (!start || !CAN_DRAG) return;
+        const dx = e.clientX - start.x, dy = e.clientY - start.y;
+        if (!start.moved && Math.hypot(dx, dy) < 5) return;
+        if (!start.moved) { start.moved = true; p.el.classList.add('dragging'); hint.classList.add('gone'); }
+        p.x = start.px + dx; p.y = start.py + dy;
+        p.el.style.left = p.x + 'px'; p.el.style.top = p.y + 'px';
+        p.el.style.transform = `rotate(${p.rot * 0.5}deg) scale(1.05)`; // lifted off the table
+      });
+      const drop = () => {
+        if (!start) return;
+        const wasDrag = start.moved;
+        start = null;
+        p.el.classList.remove('dragging');
+        if (wasDrag) {
+          p.rot += R(-6, 6);
+          p.el.style.transform = `rotate(${p.rot}deg)`;
+          if (FIT) {
+            // keep it on the screen, since this page doesn't scroll on laptops
+            const W = document.documentElement.clientWidth, w = p.el.offsetWidth, h = p.el.offsetHeight;
+            p.x = Math.max(-w * 0.4, Math.min(W - w * 0.6, p.x));
+            p.y = Math.max(TOP() - 20, Math.min(innerHeight - h * 0.6, p.y));
+            p.el.style.left = p.x + 'px'; p.el.style.top = p.y + 'px';
+          } else {
+            // grow the table if a print is dragged past the bottom
+            const need = p.y + p.el.offsetHeight + 120;
+            if (need > table.offsetHeight) table.style.height = need + 'px';
+          }
+        } else {
+          open(p.k);
+        }
+      };
+      p.el.addEventListener('pointerup', drop);
+      p.el.addEventListener('pointercancel', () => { start = null; p.el.classList.remove('dragging'); });
+      p.el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(p.k); } });
+    });
+
+    /* ---------- the viewer ---------- */
+    const viewer = document.getElementById('viewer');
+    const vImg = document.getElementById('v-img'), vTape = document.getElementById('v-tape'), vCount = document.getElementById('v-count');
+    let current = 0, returnFocus = null;
+
+    function show(k) {
+      current = (k + prints.length) % prints.length;
+      const [file] = PHOTOS[order[current]];
+      vImg.src = src(file, true);           // the small copy shows instantly...
+      const full = new Image();
+      full.onload = () => { if (PHOTOS[order[current]][0] === file) vImg.src = full.src; }; // ...then the full one swaps in
+      full.src = src(file, false);
+      vImg.alt = `Photo ${current + 1} of ${prints.length}`;
+      vTape.style.background = TAPE[current % TAPE.length];
+      vTape.style.transform = `translateX(-50%) rotate(${R(-8, 8).toFixed(1)}deg)`;
+      vCount.textContent = `${current + 1} / ${prints.length}`;
+      // warm up the neighbours
+      [current + 1, current - 1].forEach((n) => { const i = new Image(); i.src = src(PHOTOS[order[(n + prints.length) % prints.length]][0], false); });
+    }
+    function open(k) {
+      hint.classList.add('gone');
+      returnFocus = document.activeElement;
+      show(k);
+      viewer.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      document.getElementById('v-next').focus();
+    }
+    function close() {
+      viewer.classList.remove('open');
+      document.body.style.overflow = '';
+      if (returnFocus) returnFocus.focus();
+    }
+    document.getElementById('v-next').onclick = (e) => { e.stopPropagation(); show(current + 1); };
+    document.getElementById('v-prev').onclick = (e) => { e.stopPropagation(); show(current - 1); };
+    document.getElementById('v-close').onclick = close;
+    viewer.querySelector('figure').onclick = (e) => e.stopPropagation();
+    viewer.addEventListener('click', close);
+    addEventListener('keydown', (e) => {
+      if (!viewer.classList.contains('open')) return;
+      if (e.key === 'Escape') close();
+      if (e.key === 'ArrowRight') show(current + 1);
+      if (e.key === 'ArrowLeft') show(current - 1);
+    });
+  })();
+  </script>
+</body>
+</html>
