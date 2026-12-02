@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Darumadrop+One&family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
   <style>
     html, body { margin: 0; background: #0b0b0b; color: #f4efe6; overflow-x: hidden; }
-    body { min-height: 100%; overflow-x: hidden; -webkit-tap-highlight-color: transparent; }
+    body { min-height: 100%; -webkit-tap-highlight-color: transparent; }
 
     /* ---------- nav (same as the homepage) ---------- */
     .top {
@@ -32,44 +32,41 @@
     nav a:nth-child(3) { --pop: #2EC4B6; }
     .home { --pop: #B15EFF; }
     .top a:hover, .top a:focus-visible, .top a[aria-current='page'] { color: #f4efe6; text-decoration-color: var(--pop); outline: none; }
+    @media (max-width: 400px) { nav { gap: 12px; } .top a { font-size: 18px; } }
 
-    /* ---------- the table of prints ---------- */
-    #table { position: relative; width: 100%; }
-    .print {
-      position: absolute; box-sizing: content-box; background: #f4efe6;
-      padding: 6px 6px 22px; border-radius: 1px; cursor: grab; touch-action: none;
-      transition: transform 0.5s cubic-bezier(0.25, 0.9, 0.3, 1), opacity 0.5s;
-      user-select: none; -webkit-user-select: none;
+    /* ---------- the wall ---------- */
+    /* the page never scrolls: the wall sits between the nav and the hint, and its rows run off both edges */
+    html, body { height: 100%; overflow: hidden; }
+    #wall { position: fixed; left: 0; right: 0; overflow: hidden; touch-action: none; }
+    .row { position: absolute; left: 0; display: flex; will-change: transform; }
+    .photo {
+      flex: none; display: block; padding: 0; border: 0; background: #1a1a1a; border-radius: 4px; overflow: hidden; cursor: zoom-in;
+      position: relative; transition: opacity 0.5s;
     }
-    .print img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; background: #2a2a2a; }
-    .print.dragging { cursor: grabbing; transition: none; }
-    .print:focus-visible { outline: 2px dashed #f4efe6; outline-offset: 6px; }
-    .tape { position: absolute; left: 50%; top: -11px; width: 46px; height: 18px; opacity: 0.8; border-radius: 2px; pointer-events: none; }
-    @media (hover: none) { .print { touch-action: pan-y; cursor: pointer; } } /* phones: scroll the page, tap to look closer */
+    .photo img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-user-drag: none; }
+    .photo:focus-visible { outline: 3px solid #FFB627; outline-offset: -3px; } /* keyboard users still see which photo is picked */
+    .dragging .photo { cursor: grabbing; }
 
     .hint {
       position: fixed; left: 50%; bottom: 22px; margin: 0; transform: translateX(-50%); pointer-events: none; z-index: 8000;
       font-family: 'Gaegu', 'Comic Sans MS', cursive; font-size: clamp(17px, 2vw, 22px); font-weight: 700; color: #b8b2a7;
       white-space: nowrap; padding: 6px 16px; border-radius: 999px; background: rgba(11, 11, 11, 0.82); transition: opacity 0.8s;
     }
-    @media (max-width: 400px) { nav { gap: 12px; } .top a { font-size: 18px; } }
     .hint.gone { opacity: 0; }
 
-    /* ---------- looking closer at one photo ---------- */
+    /* ---------- looking closer at one photo: just the photo ---------- */
     .viewer {
       position: fixed; inset: 0; z-index: 10000; display: none; align-items: center; justify-content: center; flex-direction: column;
       background: rgba(11, 11, 11, 0.94); cursor: zoom-out;
     }
     .viewer.open { display: flex; }
-    .viewer figure { margin: 0; background: #f4efe6; padding: 10px 10px 34px; transform: rotate(-1deg); cursor: default; position: relative; }
-    .viewer img { display: block; max-width: min(88vw, 1400px); max-height: 74vh; }
-    .viewer .tape { width: 70px; height: 24px; top: -14px; }
+    .viewer img { display: block; max-width: min(88vw, 1400px); max-height: 78vh; border-radius: 4px; cursor: default; }
     .viewer .bar { display: flex; gap: 28px; align-items: center; margin-top: 22px; font-family: 'Gaegu', 'Comic Sans MS', cursive; font-weight: 700; font-size: 22px; color: #b8b2a7; }
     .viewer button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 6px 4px; }
     .viewer button:hover, .viewer button:focus-visible { color: #f4efe6; outline: none; text-decoration: underline wavy #FFB627 2px; text-underline-offset: 6px; }
     .viewer .close { position: absolute; top: clamp(14px, 3vw, 28px); right: clamp(18px, 4vw, 40px); }
 
-    @media (prefers-reduced-motion: reduce) { .print { transition: none; } }
+    @media (prefers-reduced-motion: reduce) { .photo { transition: none; } }
   </style>
 </head>
 <body>
@@ -82,12 +79,12 @@
     </nav>
   </header>
 
-  <main id="table" aria-label="Photos, scattered like prints on a table"></main>
-  <p class="hint" id="hint">drag or click!</p>
+  <main id="wall" aria-label="Photos"></main>
+  <p class="hint" id="hint">move toward the edges to explore, click one to look closer</p>
 
   <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Photo">
     <button class="close" id="v-close">close ×</button>
-    <figure><div class="tape" id="v-tape"></div><img id="v-img" alt=""></figure>
+    <img id="v-img" alt="">
     <div class="bar">
       <button id="v-prev">← prev</button>
       <span id="v-count"></span>
@@ -97,7 +94,7 @@
 
   <script>
   (() => {
-    // [file in publish/, width, height]. Small copies for the table live in publish/thumbs/.
+    // [file in publish/, width, height]. Small copies for the grid live in publish/thumbs/.
     const PHOTOS = [
       ['4840B95D-FCAD-4DA3-A699-4DF551B42E84.JPG', 828, 1472],
       ['5412263216049649191.JPG', 2000, 1500],
@@ -132,189 +129,149 @@
       ['IMG_9769.jpg', 1500, 2000],
       ['Screen Shot 2021-01-26 at 9.39.41 AM.jpg', 1216, 768],
     ];
-    const TAPE = ['#FF4D6D', '#FFB627', '#2EC4B6', '#3A86FF', '#B15EFF', '#FF7AC6', '#FF7B39', '#9BE15D', '#FFE45E', '#5CE1E6'];
     const STILL = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const CAN_DRAG = matchMedia('(hover: hover) and (pointer: fine)').matches;
-    const R = (a, b) => a + Math.random() * (b - a);
+    const MOUSE = matchMedia('(hover: hover) and (pointer: fine)').matches;
     const src = (f, thumb) => (thumb ? 'publish/thumbs/' : 'publish/') + encodeURIComponent(f);
 
-    const table = document.getElementById('table');
-    const hint = document.getElementById('hint');
-    if (!CAN_DRAG) hint.textContent = 'tap one to look closer';
+    const wall = document.getElementById('wall'), hint = document.getElementById('hint');
+    if (!MOUSE) hint.textContent = 'swipe to explore, tap one to look closer';
 
-    // shuffle so the table looks different each visit
+    // shuffle so the wall looks different each visit
     const order = PHOTOS.map((p, i) => i).sort(() => Math.random() - 0.5);
-    let topZ = 1;
+    const aspect = (k) => PHOTOS[order[k]][1] / PHOTOS[order[k]][2];
+    const loaded = new Set();                               // photos whose image has arrived (no second fade)
 
-    /* ---------- build the prints ---------- */
-    const prints = order.map((idx, k) => {
-      const [file, w, h] = PHOTOS[idx];
-      const el = document.createElement('div');
-      el.className = 'print';
-      el.tabIndex = 0;
-      el.setAttribute('role', 'button');
-      el.setAttribute('aria-label', `Photo ${k + 1} of ${PHOTOS.length}. Open larger.`);
-      el.innerHTML = `<div class="tape" style="background:${TAPE[k % TAPE.length]};transform:translateX(-50%) rotate(${R(-12, 12).toFixed(1)}deg)"></div>
-        <img src="${src(file, true)}" alt="" decoding="async">`;
-      table.appendChild(el);
-      return { el, k, aspect: w / h, rot: R(-14, 14), x: 0, y: 0 };
-    });
-
-    /* ---------- toss them across the table ---------- */
-    // a loose grid keeps them from piling into one heap, then each one is
-    // knocked off its spot, tilted, and stacked in a random order
-    // on laptops everything fits on one screen (no scrolling); on phones the table runs long
-    const FIT = CAN_DRAG;
-    if (FIT) document.documentElement.style.overflow = 'hidden';
-    const TOP = () => (innerWidth < 560 ? 90 : 96);   // room for the nav
-    const BOTTOM = 64;                               // room for the hint
-
-    // find the grid (columns x rows) that lets the prints be as big as possible
-    // while all of them still fit inside the window
-    function fitGrid(W, H, n) {
-      let best = null;
-      for (let cols = 3; cols <= 14; cols++) {
-        const rows = Math.ceil(n / cols);
-        const cellW = W / cols, cellH = H / rows;
-        // a landscape print is ~0.75 as tall as it is wide (plus its border); a little overlap, but every photo stays visible
-        const base = Math.min(cellW * 0.9, (cellH * 0.95) / 0.85);
-        if (!best || base > best.base) best = { cols, rows, cellW, cellH, base };
+    function tile(k, isClone) {
+      const el = document.createElement('button');
+      el.className = 'photo';
+      if (isClone) { el.tabIndex = -1; el.setAttribute('aria-hidden', 'true'); }
+      else el.setAttribute('aria-label', `Photo ${k + 1} of ${PHOTOS.length}. Open larger.`);
+      el.innerHTML = `<img src="${src(PHOTOS[order[k]][0], true)}" alt="" decoding="async" draggable="false">`;
+      el.addEventListener('click', (e) => { if (moved) { e.preventDefault(); return; } open(k); });
+      // each photo fades in as soon as its own image has loaded
+      if (!STILL && !loaded.has(k)) {
+        el.style.opacity = 0;
+        const reveal = () => { el.style.opacity = ''; loaded.add(k); };
+        el.querySelector('img').decode().then(reveal, reveal);
       }
-      return best;
+      return el;
     }
 
-    let laidOutWidth = 0;
-    function layout(first) {
-      const W = document.documentElement.clientWidth, Hwin = innerHeight;
-      laidOutWidth = W;
-      const pad = Math.max(14, W * 0.03);
-      let cols, cellW, cellH, base, top;
-      if (FIT) {
-        top = TOP();
-        const g = fitGrid(W - pad * 2, Hwin - top - BOTTOM, prints.length);
-        ({ cols, cellW, cellH } = g);
-        base = Math.min(g.base, 260);
-      } else {
-        base = Math.max(130, Math.min(250, W * 0.17));
-        cols = Math.max(2, Math.floor((W - pad * 2) / (base * 0.92)));
-        cellW = (W - pad * 2) / cols; cellH = base * 0.86;
-        top = W < 560 ? 90 : 120;
-      }
-      prints.forEach((p, i) => {
-        const w = p.aspect >= 1 ? base : base * 0.74;
-        const h = w / p.aspect;
-        const col = i % cols, row = Math.floor(i / cols);
-        const cx = pad + (col + 0.5) * cellW + R(-0.3, 0.3) * cellW;
-        const cy = top + (row + 0.5) * cellH + R(-0.28, 0.28) * cellH;
-        p.x = Math.max(4, Math.min(W - w - 16, cx - w / 2));
-        p.y = FIT ? Math.max(top - 10, Math.min(Hwin - BOTTOM - h - 22, cy - h / 2)) : cy - h / 2;
-        Object.assign(p.el.style, { width: w + 'px', height: h + 'px', left: p.x + 'px', top: p.y + 'px', zIndex: topZ++ });
-        p.el.style.transform = `rotate(${p.rot}deg)`;
+    /* ---------- build the wall ---------- */
+    // every photo is the same height and keeps its own shape. the photos are dealt into a few rows,
+    // each row repeats end to end, so sliding far enough in either direction comes back to the start
+    let rows = [];
+    function build() {
+      const top = document.querySelector('.top').getBoundingClientRect().bottom + 6, bottom = 64;
+      wall.style.top = top + 'px'; wall.style.bottom = bottom + 'px';
+      const H = innerHeight - top - bottom;
+      const gap = Math.round(Math.max(6, Math.min(12, innerWidth * 0.008)));
+      const n = Math.max(2, Math.min(5, Math.round(H / 210)));
+      const h = (H - gap * (n - 1)) / n;
+
+      // deal each photo to whichever row is shortest so far, so the rows come out about the same length
+      const lists = Array.from({ length: n }, () => ({ items: [], len: 0 }));
+      order.forEach((_, k) => {
+        const r = lists.reduce((a, b) => (b.len < a.len ? b : a));
+        r.items.push(k); r.len += aspect(k) * h + gap;
       });
-      if (FIT) table.style.height = Hwin + 'px';
-      else table.style.height = top + Math.ceil(prints.length / cols) * cellH + base * 0.6 + 60 + 'px';
+
+      wall.textContent = '';
+      rows = lists.map((l, r) => {
+        const el = document.createElement('div');
+        el.className = 'row';
+        el.style.top = r * (h + gap) + 'px'; el.style.height = h + 'px'; el.style.gap = gap + 'px';
+        const period = l.len;                                // one full lap of this row
+        const copies = Math.ceil(innerWidth / period) + 1;   // enough repeats to always cover the screen
+        for (let c = 0; c < copies; c++) l.items.forEach((k) => {
+          const t = tile(k, c > 0);
+          t.style.width = aspect(k) * h + 'px'; t.style.height = h + 'px';
+          el.appendChild(t);
+        });
+        wall.appendChild(el);
+        return { el, period, start: Math.random() * period, speed: r % 2 ? 0.85 : 1 }; // rows drift at slightly different speeds
+      });
+      draw();
     }
-    layout(true);
-
-    // each print fades in, in place, as soon as its own photo has loaded
-    prints.forEach((p) => {
-      const im = p.el.querySelector('img');
-      if (STILL) return;
-      p.el.style.opacity = 0;
-      const reveal = () => { p.el.style.opacity = ''; };
-      im.decode().then(reveal, reveal);
-    });
-    let resizeTimer;
-    addEventListener('resize', () => {
-      clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(() => {
-        // laptops: re-toss to fit the new window; phones: only when the width really changes
-        if (FIT || Math.abs(document.documentElement.clientWidth - laidOutWidth) > 120) layout(false);
-      }, 150);
-    });
-
-    /* ---------- drag to move, click to look closer ---------- */
-    prints.forEach((p) => {
-      let start = null;
-      p.el.addEventListener('pointerdown', (e) => {
-        if (e.button > 0) return;
-        p.el.style.zIndex = topZ++; // picked up: comes to the front
-        start = { x: e.clientX, y: e.clientY, px: p.x, py: p.y, moved: false };
-        if (CAN_DRAG) p.el.setPointerCapture(e.pointerId);
+    function draw() {
+      rows.forEach((r) => {
+        const off = (((x * r.speed + r.start) % r.period) + r.period) % r.period;
+        r.el.style.transform = `translate3d(${-off}px,0,0)`;
       });
-      p.el.addEventListener('pointermove', (e) => {
-        if (!start || !CAN_DRAG) return;
-        const dx = e.clientX - start.x, dy = e.clientY - start.y;
-        if (!start.moved && Math.hypot(dx, dy) < 5) return;
-        if (!start.moved) { start.moved = true; p.el.classList.add('dragging'); hint.classList.add('gone'); }
-        p.x = start.px + dx; p.y = start.py + dy;
-        p.el.style.left = p.x + 'px'; p.el.style.top = p.y + 'px';
-        p.el.style.transform = `rotate(${p.rot * 0.5}deg) scale(1.05)`; // lifted off the table
-      });
-      const drop = () => {
-        if (!start) return;
-        const wasDrag = start.moved;
-        start = null;
-        p.el.classList.remove('dragging');
-        if (wasDrag) {
-          p.rot += R(-6, 6);
-          p.el.style.transform = `rotate(${p.rot}deg)`;
-          if (FIT) {
-            // keep it on the screen, since this page doesn't scroll on laptops
-            const W = document.documentElement.clientWidth, w = p.el.offsetWidth, h = p.el.offsetHeight;
-            p.x = Math.max(-w * 0.4, Math.min(W - w * 0.6, p.x));
-            p.y = Math.max(TOP() - 20, Math.min(innerHeight - h * 0.6, p.y));
-            p.el.style.left = p.x + 'px'; p.el.style.top = p.y + 'px';
-          } else {
-            // grow the table if a print is dragged past the bottom
-            const need = p.y + p.el.offsetHeight + 120;
-            if (need > table.offsetHeight) table.style.height = need + 'px';
-          }
-        } else {
-          open(p.k);
-        }
-      };
-      p.el.addEventListener('pointerup', drop);
-      p.el.addEventListener('pointercancel', () => { start = null; p.el.classList.remove('dragging'); });
-      p.el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(p.k); } });
+    }
+
+    /* ---------- moving ---------- */
+    // mouse: near the right edge the wall slides left to show more, near the left edge it slides right,
+    // and in the middle it rests. touch: drag it, and it coasts after you let go
+    let x = 0, v = 0, want = 0, viewing = false;
+    addEventListener('mousemove', (e) => {
+      if (!MOUSE) return;
+      const d = e.clientX / innerWidth - 0.5;                // -0.5 at the left edge, 0.5 at the right
+      const dead = 0.14, m = Math.max(0, Math.abs(d) - dead) / (0.5 - dead);
+      want = Math.sign(d) * m * m * 9;                      // px per frame, gentle near the middle
     });
+    document.addEventListener('mouseleave', () => { want = 0; });
+
+    let drag = null, moved = false;
+    wall.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse') return;
+      drag = { x: e.clientX, last: e.clientX, t: performance.now() }; moved = false; v = 0;
+    });
+    addEventListener('pointermove', (e) => {
+      if (!drag) return;
+      const dx = e.clientX - drag.last, now = performance.now();
+      if (Math.abs(e.clientX - drag.x) > 6) { moved = true; wall.classList.add('dragging'); }
+      x -= dx; v = -dx / Math.max(1, now - drag.t) * 16; drag.last = e.clientX; drag.t = now;
+    });
+    const endDrag = () => { if (!drag) return; drag = null; wall.classList.remove('dragging'); setTimeout(() => { moved = false; }, 0); };
+    addEventListener('pointerup', endDrag); addEventListener('pointercancel', endDrag);
+
+    (function tick() {
+      if (!drag) {
+        if (MOUSE) v += ((viewing || STILL ? 0 : want) - v) * 0.08; // ease toward the speed the mouse asks for
+        else v *= 0.95;                                       // touch: coast to a stop
+        x += v;
+      }
+      draw();
+      requestAnimationFrame(tick);
+    })();
+
+    build();
+    document.fonts.ready.then(build);
+    let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(build, 150); });
 
     /* ---------- the viewer ---------- */
     const viewer = document.getElementById('viewer');
-    const vImg = document.getElementById('v-img'), vTape = document.getElementById('v-tape'), vCount = document.getElementById('v-count');
+    const vImg = document.getElementById('v-img'), vCount = document.getElementById('v-count');
     let current = 0, returnFocus = null;
 
     function show(k) {
-      current = (k + prints.length) % prints.length;
+      current = (k + PHOTOS.length) % PHOTOS.length;
       const [file] = PHOTOS[order[current]];
       vImg.src = src(file, true);           // the small copy shows instantly...
       const full = new Image();
       full.onload = () => { if (PHOTOS[order[current]][0] === file) vImg.src = full.src; }; // ...then the full one swaps in
       full.src = src(file, false);
-      vImg.alt = `Photo ${current + 1} of ${prints.length}`;
-      vTape.style.background = TAPE[current % TAPE.length];
-      vTape.style.transform = `translateX(-50%) rotate(${R(-8, 8).toFixed(1)}deg)`;
-      vCount.textContent = `${current + 1} / ${prints.length}`;
+      vImg.alt = `Photo ${current + 1} of ${PHOTOS.length}`;
+      vCount.textContent = `${current + 1} / ${PHOTOS.length}`;
       // warm up the neighbours
-      [current + 1, current - 1].forEach((n) => { const i = new Image(); i.src = src(PHOTOS[order[(n + prints.length) % prints.length]][0], false); });
+      [current + 1, current - 1].forEach((n) => { const i = new Image(); i.src = src(PHOTOS[order[(n + PHOTOS.length) % PHOTOS.length]][0], false); });
     }
     function open(k) {
       hint.classList.add('gone');
       returnFocus = document.activeElement;
       show(k);
-      viewer.classList.add('open');
-      document.body.style.overflow = 'hidden';
+      viewer.classList.add('open'); viewing = true;
       document.getElementById('v-next').focus();
     }
     function close() {
-      viewer.classList.remove('open');
-      document.body.style.overflow = '';
-      if (returnFocus) returnFocus.focus();
+      viewer.classList.remove('open'); viewing = false;
+      if (returnFocus) returnFocus.focus({ preventScroll: true });
     }
     document.getElementById('v-next').onclick = (e) => { e.stopPropagation(); show(current + 1); };
     document.getElementById('v-prev').onclick = (e) => { e.stopPropagation(); show(current - 1); };
     document.getElementById('v-close').onclick = close;
-    viewer.querySelector('figure').onclick = (e) => e.stopPropagation();
+    vImg.onclick = (e) => e.stopPropagation();
     viewer.addEventListener('click', close);
     addEventListener('keydown', (e) => {
       if (!viewer.classList.contains('open')) return;
