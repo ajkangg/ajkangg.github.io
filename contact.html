@@ -46,6 +46,12 @@
       font-family: 'Gaegu', 'Comic Sans MS', cursive; font-weight: 400; font-size: 30px; line-height: 2.15; color: #b8b2a7;
     }
     .sign { display: block; text-align: right; margin-top: 0.4em; color: #8a857c; }
+    .sign sup { color: #FFE45E; font-size: 0.7em; }
+    /* fine print for the credentialists */
+    .fine { display: block; margin-top: 1.2em; text-align: center; font-size: 0.55em; line-height: 1.5; color: #5e5a53; }
+    .fine .star { color: #FFE45E; }
+    .fine a { color: #b8b2a7; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; transition: color 0.2s; }
+    .fine a:hover, .fine a:focus-visible { color: #FFE45E; outline: none; }
 
     /* each platform: big word in the name font, wavy underline in its own colour */
     .plat {
@@ -100,7 +106,8 @@
       and eat lots of food on
       <a class="plat" style="--c:#B15EFF" href="https://beliapp.co/profile/boingoingoinggg" data-handle="@boingoingoinggg">beli</a>.
       thanks for stopping by, and smile more!
-      <span class="sign">-ajk</span>
+      <span class="sign">-ajk<sup aria-hidden="true">*</sup></span>
+      <span class="fine"><span class="star" aria-hidden="true">*</span> for the credentialists: <a href="resume.pdf" target="_blank" rel="noopener">resume (pdf)</a></span>
     </p>
   </main>
 
