@@ -49,7 +49,13 @@
       text-decoration: underline wavy var(--c); text-decoration-thickness: 2px; text-underline-offset: 8px; transition: color 0.2s;
     }
     .entry .date { margin-left: auto; white-space: nowrap; font-size: 17px; color: #6f6a62; }
+    /* the first line peeks out under the title */
+    .entry .peek {
+      margin: 10px 0 0; font-size: 19px; line-height: 1.4; color: #5e5a53; transition: color 0.25s;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
     .entry:hover .title, .entry:focus-visible .title { color: var(--c); }
+    .entry:hover .peek, .entry:focus-visible .peek { color: #b8b2a7; }
 
     /* ---------- reading one piece ---------- */
     .piece { max-width: 620px; margin: 0 auto; }
@@ -164,6 +170,7 @@
     list.innerHTML = PIECES.map((p) => `
       <li><a class="entry" href="#${p.id}" style="--c:${p.color}">
         <span class="head"><span class="title">${esc(p.title)}</span><span class="date">${esc(p.date)}</span></span>
+        <p class="peek">${esc(p.body[0])}</p>
       </a></li>`).join('');
 
     // one piece at a time, chosen by the link's #id
