@@ -36,14 +36,14 @@
        its text size is set by the script so it always fits on one screen, never scrolling */
     main {
       --side: clamp(20px, 11vw, 190px);
-      --gapY: clamp(20px, 6vh, 80px); /* a smaller gap above and below, so the note can grow taller on big screens */
+      --gapY: clamp(20px, 10vh, 120px); /* a smaller gap above and below, so the note can grow taller on big screens */
       position: relative; z-index: 1; height: 100vh; height: 100dvh; box-sizing: border-box; overflow: hidden;
       display: grid; place-items: center;
       /* top = bottom of the nav + the same gap as the sides (set by the script) */
       padding: calc(var(--nav, 70px) + var(--gapY)) var(--side) var(--gapY);
     }
     .note {
-      width: 100%; max-width: max(560px, 72vw); margin: 0; /* a taller, narrower block on laptops */
+      width: 100%; max-width: max(560px, 66vw); margin: 0; /* a taller, narrower block on laptops */
       font-family: 'Gaegu', 'Comic Sans MS', cursive; font-weight: 400; font-size: 30px; line-height: 2.15; color: #b8b2a7;
     }
     .sign { display: block; text-align: right; margin-top: 0.4em; color: #8a857c; }
@@ -122,7 +122,7 @@
       main.style.setProperty('--nav', navBottom + 'px');
       const cs = getComputedStyle(main);
       const availH = main.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-      let lo = 12, hi = 64;
+      let lo = 12, hi = 47;
       for (let i = 0; i < 14; i++) {
         const mid = (lo + hi) / 2;
         note.style.fontSize = mid + 'px';
