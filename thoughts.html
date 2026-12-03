@@ -156,6 +156,17 @@
         ],
       },
       {
+        id: 'i-love-yellow', title: 'i love yellow', date: 'jan 2025', color: '#FFE45E',
+        body: [
+          "Yellow!",
+          "The girls I run with,\nA new discovery,\nFriends and family,\nThey are my Yellow.",
+          "Yellow drips like gold.\nIn the flowers of Battery Park,\nIn Mr. Stern's coffee,\nIn the air around Ms. Chan.\nYellow zips through Penn Station,\nLanding on the pages of my book,\nSeeping through the ink of my pen,\nSettling in every conversation, interaction, and experience.",
+          "Sometimes, I wish Yellow were only mine,\nHolding onto it for dear life.",
+          "But Yellow is meant to be shared,\nAs it slowly seeps through my hands,\nLetting others embrace Yellow.",
+          "I hope I bring them Yellow!",
+        ],
+      },
+      {
         id: 'moby-dick', title: "John Halverson's Psychoanalytic Reading of Moby-Dick", date: 'dec 2024', color: '#FF7B39',
         body: [
           `In “The Shadow in Moby-Dick,” John Halverson argues that Ishmael and Ahab's journey aboard the Pequod are a reflection of their repressed unconscious, taking on the form of “shadow” archetypes which lead to the development of their “self.” Halverson claims Melville to be “a forerunner of depth psychology” and that “his probings into personality are in the image of a descent to a hidden inner being” (Halverson 1). As a result, Halverson takes on a psychoanalytic perspective, characterizing Moby Dick as a “[journey] of the soul,” where the sea represents the collective unconscious while secondary characters serve as the shadow, an extension of the collective unconscious that bridges the gap between the unconscious to the conscious (Halverson 2). For example, before Ishmael officially sets out for sea, he meets Queequeg who is his shadow. Despite initial apprehensions, they form a strong physical and spiritual bond. This is shown by the monkey-rope where Queequeg is literally bound to Ishmael, but also symbolically represents the spiritual connection between Ishmael's unconscious and conscious. Before meeting Queequeg, Ishmael describes that there was “a damp, drizzly November in [his] soul,” but later declares, “No more my splintered heart and maddened hand were turned against the wolfish world. This soothing savage had redeemed it,” demonstrating Queequeg's effect on the harmony of Ishmael's soul (Melville 62, 108). However, Ishamel is not the only one described to have undergone a psychological transformation. Halverson also asserts that Ahab is on a “spiritual journey on the unconscious sea with a profound sickness of soul” where both Pip and Fedallah are Ahab's shadows (Halverson 4). Halverson claims that “Ahab recognizes his potential salvation through Pip,” but ultimately rejects Pip because Ahab is “bound to Fedallah,” his “evil shadow” (Halverson 5). Furthermore, he claims that Ishmael survives the journey because he is able to integrate his shadow, contrary to Ahab, who meets his demise as a result of his failure to accept his shadow. Halverson associates death with the rejection of one's shadow and ignorance of their true self, implying that to live truly and freely, the repressed unconscious and conscious must form a union.`,
@@ -196,7 +207,7 @@
         return `<div class="slides"><iframe src="https://docs.google.com/presentation/d/${m[1]}/embed?start=false&amp;loop=false&amp;delayms=3000" title="${esc(p.title)} (slides)" allowfullscreen></iframe>` +
           `<a class="open" href="${esc(t.trim())}" target="_blank" rel="noopener">open in google slides &nearr;</a></div>`;
       };
-      document.getElementById('r-body').innerHTML = p.body.map((t) => deck(t) || `<p>${linkify(t)}</p>`).join('');
+      document.getElementById('r-body').innerHTML = p.body.map((t) => deck(t) || `<p>${linkify(t).replace(/\n/g, '<br>')}</p>`).join('');
       document.getElementById('r-squig').setAttribute('stroke', p.color);
       const newer = PIECES[i - 1], older = PIECES[i + 1];
       document.getElementById('r-pager').innerHTML =
