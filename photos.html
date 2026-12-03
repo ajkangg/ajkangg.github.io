@@ -35,7 +35,7 @@
     @media (max-width: 400px) { nav { gap: 12px; } .top a { font-size: 18px; } }
 
     /* ---------- the wall ---------- */
-    /* the page never scrolls: the wall sits between the nav and the hint, and its rows run off both edges */
+    /* the page never scrolls: the wall sits below the nav, and its rows run off both edges */
     html, body { height: 100%; overflow: hidden; }
     #wall { position: fixed; left: 0; right: 0; overflow: hidden; touch-action: none; }
     .row { position: absolute; left: 0; display: flex; will-change: transform; }
@@ -46,13 +46,6 @@
     .photo img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-user-drag: none; }
     .photo:focus-visible { outline: 3px solid #FFB627; outline-offset: -3px; } /* keyboard users still see which photo is picked */
     .dragging .photo { cursor: grabbing; }
-
-    .hint {
-      position: fixed; left: 50%; bottom: 22px; margin: 0; transform: translateX(-50%); pointer-events: none; z-index: 8000;
-      font-family: 'Gaegu', 'Comic Sans MS', cursive; font-size: clamp(17px, 2vw, 22px); font-weight: 700; color: #b8b2a7;
-      white-space: nowrap; padding: 6px 16px; border-radius: 999px; background: rgba(11, 11, 11, 0.82); transition: opacity 0.8s;
-    }
-    .hint.gone { opacity: 0; }
 
     /* ---------- looking closer at one photo: just the photo ---------- */
     .viewer {
@@ -80,7 +73,6 @@
   </header>
 
   <main id="wall" aria-label="Photos"></main>
-  <p class="hint" id="hint">move toward the edges to explore, click one to look closer</p>
 
   <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Photo">
     <button class="close" id="v-close">close ×</button>
@@ -133,8 +125,7 @@
     const MOUSE = matchMedia('(hover: hover) and (pointer: fine)').matches;
     const src = (f, thumb) => (thumb ? 'publish/thumbs/' : 'publish/') + encodeURIComponent(f);
 
-    const wall = document.getElementById('wall'), hint = document.getElementById('hint');
-    if (!MOUSE) hint.textContent = 'swipe to explore, tap one to look closer';
+    const wall = document.getElementById('wall');
 
     // shuffle so the wall looks different each visit
     const order = PHOTOS.map((p, i) => i).sort(() => Math.random() - 0.5);
@@ -162,7 +153,7 @@
     // each row repeats end to end, so sliding far enough in either direction comes back to the start
     let rows = [];
     function build() {
-      const top = document.querySelector('.top').getBoundingClientRect().bottom + 6, bottom = 64;
+      const top = document.querySelector('.top').getBoundingClientRect().bottom + 6, bottom = Math.max(16, Math.min(32, innerWidth * 0.03)); // a small black margin under the last row
       wall.style.top = top + 'px'; wall.style.bottom = bottom + 'px';
       const H = innerHeight - top - bottom;
       const gap = Math.round(Math.max(6, Math.min(12, innerWidth * 0.008)));
@@ -258,7 +249,6 @@
       [current + 1, current - 1].forEach((n) => { const i = new Image(); i.src = src(PHOTOS[order[(n + PHOTOS.length) % PHOTOS.length]][0], false); });
     }
     function open(k) {
-      hint.classList.add('gone');
       returnFocus = document.activeElement;
       show(k);
       viewer.classList.add('open'); viewing = true;
